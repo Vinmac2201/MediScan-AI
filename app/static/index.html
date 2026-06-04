@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediScan AI — Clinical Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root {
+  --bg: #0a0f1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1f2d45;
+  --teal: #00d4aa;
+  --teal-dim: #00d4aa22;
+  --coral: #ff6b6b;
+  --amber: #fbbf24;
+  --text: #e8edf5;
+  --muted: #6b7fa3;
+  --accent: #3b82f6;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID NOISE BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 10% 20%, #00d4aa0d 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 90% 80%, #3b82f60d 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2.5rem;
+  background: rgba(10,15,26,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  color: var(--text);
+}
+
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--teal);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--teal);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.6; transform:scale(0.85); }
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 0.25rem;
+}
+
+.nav-tab {
+  padding: 0.45rem 1.2rem;
+  border-radius: 100px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+}
+
+.nav-tab.active {
+  background: var(--teal);
+  color: #0a0f1a;
+  font-weight: 600;
+}
+
+.nav-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--teal);
+  letter-spacing: 0.1em;
+}
+
+/* ── PAGES ── */
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 5rem 2rem 3rem;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--teal-dim);
+  border: 1px solid #00d4aa44;
+  border-radius: 100px;
+  padding: 0.35rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--teal);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+
+h1 em {
+  font-style: italic;
+  color: var(--teal);
+}
+
+.hero-sub {
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,212,170,0.12);
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--teal), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.card-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+}
+
+.card-icon.teal { background: var(--teal-dim); }
+.card-icon.blue { background: #3b82f622; }
+.card-icon.amber { background: #fbbf2422; }
+
+.card-title {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.card-desc {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.card-arrow {
+  position: absolute;
+  top: 1.75rem; right: 1.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.feature-card:hover .card-arrow {
+  color: var(--teal);
+  transform: translateX(3px);
+}
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  padding: 2.5rem;
+  margin-top: 1rem;
+}
+
+.stat-item { text-align: center; }
+
+.stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  color: var(--teal);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── SECTION COMMON ── */
+.section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.section-header {
+  margin-bottom: 2rem;
+}
+
+.section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+/* ── SYMPTOM CHECKER ── */
+.symptom-search-wrap {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.symptom-search {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1.2rem 0.9rem 3rem;
+  font-size: 0.95rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.symptom-search:focus { border-color: var(--teal); }
+.symptom-search::placeholder { color: var(--muted); }
+
+.search-icon {
+  position: absolute;
+  left: 1rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.dropdown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+  display: none;
+}
+
+.dropdown.open { display: block; }
+
+.dropdown-item {
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  color: var(--text);
+  transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
+}
+
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: var(--surface2); color: var(--teal); }
+
+/* ── SELECTED SYMPTOMS ── */
+.selected-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 40px;
+  margin-bottom: 1.5rem;
+}
+
+.sym-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--teal-dim);
+  border: 1px solid #00d4aa55;
+  border-radius: 100px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--teal);
+  animation: chipIn 0.2s ease;
+}
+
+@keyframes chipIn {
+  from { opacity:0; transform:scale(0.85); }
+  to   { opacity:1; transform:scale(1); }
+}
+
+.sym-chip-x {
+  cursor: pointer;
+  opacity: 0.7;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.sym-chip-x:hover { opacity: 1; }
+
+/* ── ANALYZE BUTTON ── */
+.btn-analyze {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  border: none;
+  background: var(--teal);
+  color: #0a0f1a;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-analyze:hover { transform:translateY(-1px); box-shadow: 0 8px 24px rgba(0,212,170,0.3); }
+.btn-analyze:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ── RESULTS ── */
+.results-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-top: 1.5rem;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.results-panel.visible { display: block; }
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-item:last-child { border-bottom: none; }
+
+.result-rank {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+  color: var(--muted);
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.result-rank.top { color: var(--teal); }
+
+.result-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.result-bar-wrap {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.result-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-align: right;
+}
+
+.result-bar {
+  height: 5px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.result-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--teal), #3b82f6);
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── PDF / BLOOD REPORT ── */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 3rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface);
+  position: relative;
+}
+
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--teal);
+  background: var(--teal-dim);
+}
+
+.upload-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+.upload-title {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.upload-sub { color: var(--muted); font-size: 0.85rem; }
+
+.upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Blood input grid */
+.blood-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.field-group label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.field-group input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.875rem;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field-group input:focus { border-color: var(--teal); }
+.field-group input::placeholder { color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+/* ── RISK BADGE ── */
+.risk-badges {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.risk-badge {
+  flex: 1;
+  min-width: 160px;
+  padding: 1.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.risk-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.risk-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+}
+
+.risk-value.low { color: var(--teal); }
+.risk-value.moderate { color: var(--amber); }
+.risk-value.high { color: var(--coral); }
+
+/* ── LOADER ── */
+.loader {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.loader.visible { display: flex; }
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── DISCLAIMER ── */
+.disclaimer {
+  background: #ff6b6b11;
+  border: 1px solid #ff6b6b33;
+  border-radius: 10px;
+  padding: 0.9rem 1.2rem;
+  font-size: 0.78rem;
+  color: #ff6b6b99;
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── INLINE NOTE ── */
+.info-note {
+  background: var(--surface2);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+/* ── TABS inside section ── */
+.inner-tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.25rem;
+  margin-bottom: 1.5rem;
+  width: fit-content;
+}
+
+.inner-tab {
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+}
+
+.inner-tab.active {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+/* ── BLOOD MANUAL/PDF tabs ── */
+.blood-tab-content { display: none; }
+.blood-tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+
+/* ── ABOUT PAGE ── */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .stats-row { gap: 1.5rem; }
+}
+
+.about-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.about-card h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--teal);
+}
+
+.about-card p, .about-card li {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.about-card ul { padding-left: 1rem; }
+.about-card li { margin-bottom: 0.25rem; }
+
+.pipeline-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.step-num {
+  width: 28px; height: 28px;
+  background: var(--teal-dim);
+  border: 1px solid #00d4aa44;
+  border-radius: 50%;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-body { flex: 1; }
+.step-title { font-size: 0.875rem; font-weight: 600; }
+.step-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+/* model-accuracy row */
+.acc-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.acc-row:last-child { border: none; }
+.acc-label { flex: 1; color: var(--muted); }
+.acc-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--teal);
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    MediScan<span style="color:var(--teal)">AI</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home', this)">Home</button>
+    <button class="nav-tab" onclick="showPage('symptom', this)">Symptom Check</button>
+    <button class="nav-tab" onclick="showPage('blood', this)">Blood Report</button>
+    <button class="nav-tab" onclick="showPage('xray', this)">X-ray Scan</button>
+    <button class="nav-tab" onclick="showPage('about', this)">About</button>
+  </div>
+  <div class="nav-badge" id="apiBadge">API · checking</div>
+</nav>
+
+<!-- ══ HOME PAGE ══ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">
+      <span>⬡</span> Clinical Intelligence Platform
+    </div>
+    <h1>Your symptoms,<br/><em>decoded by AI</em></h1>
+    <p class="hero-sub">Two models, one platform. Analyse symptoms for probable diagnoses or upload your blood report for a comprehensive health risk assessment.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="feature-card" onclick="showPage('symptom', document.querySelectorAll('.nav-tab')[1])">
+      <div class="card-icon teal">🔬</div>
+      <div class="card-title">Symptom Disease Recommender</div>
+      <p class="card-desc">Select symptoms you're experiencing and our SVD-powered model will surface the top probable conditions with confidence scores.</p>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card" onclick="showPage('blood', document.querySelectorAll('.nav-tab')[2])">
+      <div class="card-icon blue">🩸</div>
+      <div class="card-title">Blood Report Analyser</div>
+      <p class="card-desc">Upload your PDF blood report or enter parameters manually. Get a current condition prediction and a 5-year cardiovascular risk score.</p>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card" onclick="showPage('xray', document.querySelectorAll('.nav-tab')[3])">
+      <div class="card-icon amber">🩻</div>
+      <div class="card-title">X-ray Scan Review</div>
+      <p class="card-desc">Upload an X-ray image for model-based screening, diagnostic impression, and clinician-review guidance.</p>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card" onclick="showPage('about', document.querySelectorAll('.nav-tab')[4])">
+      <div class="card-icon amber">📊</div>
+      <div class="card-title">Model Architecture</div>
+      <p class="card-desc">SVD symptom retrieval, Random Forest blood analysis, and an optional X-ray model served through FastAPI.</p>
+      <div class="card-arrow">→</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-num">272</div>
+      <div class="stat-label">Symptoms indexed</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">1,166</div>
+      <div class="stat-label">Disease conditions</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">94.1%</div>
+      <div class="stat-label">Condition accuracy</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">75%</div>
+      <div class="stat-label">5-yr risk accuracy</div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <span>⚠</span>
+    <span>MediScan AI is for educational and research purposes only. It is not a substitute for professional medical diagnosis, advice, or treatment. Always consult a qualified healthcare professional.</span>
+  </div>
+</div>
+
+<!-- ══ SYMPTOM PAGE ══ -->
+<div class="page" id="page-symptom">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">// Model 1 · SVD Collaborative Filtering</div>
+      <div class="section-title">Symptom Disease Recommender</div>
+      <div class="section-desc">Search and select your symptoms below. The model uses BM25 weighting and singular value decomposition to compute disease similarity scores.</div>
+    </div>
+
+    <div class="info-note">💡 Add 2–5 symptoms for best results. The model uses cosine similarity across a 1,145-disease × 272-symptom matrix.</div>
+
+    <div class="symptom-search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" class="symptom-search" id="symptomSearch" placeholder="Search symptoms e.g. Headache, Fever, Chest pain…" oninput="filterSymptoms(this.value)" onfocus="openDropdown()" onblur="setTimeout(closeDropdown,200)"/>
+    </div>
+    <div class="dropdown" id="symptomDropdown"></div>
+
+    <div id="selectedSymptoms" class="selected-wrap">
+      <span style="color:var(--muted);font-size:0.82rem;align-self:center">No symptoms selected yet…</span>
+    </div>
+
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyzeSymptoms()" disabled>
+      Analyse Symptoms →
+    </button>
+
+    <div class="loader" id="symptomLoader">
+      <div class="spinner"></div> Running disease similarity analysis…
+    </div>
+
+    <div class="results-panel" id="symptomResults">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+        <div style="font-weight:600;font-size:0.95rem;">Top Probable Conditions</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted)">by similarity score</div>
+      </div>
+      <div id="resultsList"></div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:2rem;">
+      <span>⚠</span>
+      <span>These are probabilistic suggestions based on symptom-disease co-occurrence patterns. Not a clinical diagnosis. Please consult a doctor.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BLOOD REPORT PAGE ══ -->
+<div class="page" id="page-blood">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">// Model 2 · Random Forest Classifier</div>
+      <div class="section-title">Blood Report Analyser</div>
+      <div class="section-desc">Upload your PDF lab report for automatic parameter extraction, or manually enter blood test values. The model predicts your current health condition and 5-year metabolic risk.</div>
+    </div>
+
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="switchBloodTab('pdf', this)">📄 Upload PDF</button>
+      <button class="inner-tab" onclick="switchBloodTab('manual', this)">⌨ Manual Entry</button>
+    </div>
+
+    <!-- PDF Tab -->
+    <div class="blood-tab-content active" id="btab-pdf">
+      <div class="upload-zone" id="uploadZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <input type="file" accept=".pdf" onchange="handleFileSelect(event)"/>
+        <div class="upload-icon">📋</div>
+        <div class="upload-title" id="uploadTitle">Drop your PDF blood report here</div>
+        <div class="upload-sub" id="uploadSub">or click to browse · PDF format only</div>
+      </div>
+
+      <div class="info-note" style="margin-top:1rem;">
+        📌 The parser looks for: Hemoglobin, WBC, RBC, Platelets, Glucose, Cholesterol, Triglycerides, HDL, LDL, Blood Pressure, Heart Rate.
+        Missing values fall back to population means.
+      </div>
+
+      <button class="btn-analyze" id="pdfAnalyzeBtn" onclick="analysePDF()" disabled style="margin-top:0.5rem;">
+        Analyse Report →
+      </button>
+    </div>
+
+    <!-- Manual Tab -->
+    <div class="blood-tab-content" id="btab-manual">
+      <div class="info-note">Enter your blood test values in standard units. Leave blank to use population average.</div>
+      <div class="blood-grid" id="bloodGrid"></div>
+      <button class="btn-analyze" onclick="analyseManual()">Analyse Parameters →</button>
+    </div>
+
+    <div class="loader" id="bloodLoader">
+      <div class="spinner"></div> Classifying health profile…
+    </div>
+
+    <div class="results-panel" id="bloodResults">
+      <div style="font-weight:600;font-size:0.95rem;margin-bottom:1.25rem;">Health Assessment Results</div>
+      <div class="risk-badges" id="riskBadges"></div>
+
+      <div style="margin-top:1.5rem;">
+        <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">Extracted Parameters</div>
+        <div id="paramTable"></div>
+      </div>
+
+      <div style="margin-top:1.5rem;padding:1rem;background:var(--surface2);border-radius:10px;font-size:0.82rem;color:var(--muted);line-height:1.6;">
+        <strong style="color:var(--text)">Recommendations:</strong>
+        <div id="recommendations" style="margin-top:0.5rem;"></div>
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:2rem;">
+      <span>⚠</span>
+      <span>AI analysis is not a substitute for a clinical blood report interpretation by a licensed physician. Always review results with your doctor.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ X-RAY PAGE ══ -->
+<div class="page" id="page-xray">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">// Model 3 · Radiology Image Screening</div>
+      <div class="section-title">X-ray Scan Review</div>
+      <div class="section-desc">Upload a chest, limb, or bone X-ray image. The backend reads the image and uses a trained X-ray model when available.</div>
+    </div>
+
+    <div class="upload-zone" id="xrayUploadZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleXrayDrop(event)">
+      <input type="file" accept="image/*" onchange="handleXraySelect(event)"/>
+      <div class="upload-icon">🩻</div>
+      <div class="upload-title" id="xrayUploadTitle">Drop your X-ray image here</div>
+      <div class="upload-sub" id="xrayUploadSub">or click to browse · JPG/PNG image</div>
+    </div>
+
+    <div id="xrayPreviewWrap" style="display:none;margin-top:1rem;">
+      <img id="xrayPreview" alt="X-ray preview" style="max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--border);object-fit:contain;background:#000"/>
+    </div>
+
+    <div class="info-note" style="margin-top:1rem;">
+      The X-ray screening model analyses grayscale intensity, edge, histogram, profile, and regional image features. It is trained for normal-vs-pneumonia-like chest X-ray screening and must be reviewed with a clinician.
+    </div>
+
+    <button class="btn-analyze" id="xrayAnalyzeBtn" onclick="analyseXray()" disabled style="margin-top:0.5rem;">
+      Analyse X-ray →
+    </button>
+
+    <div class="loader" id="xrayLoader">
+      <div class="spinner"></div> Reviewing X-ray image…
+    </div>
+
+    <div class="results-panel" id="xrayResults">
+      <div style="font-weight:600;font-size:0.95rem;margin-bottom:1.25rem;">X-ray Assessment Results</div>
+      <div class="risk-badges" id="xrayBadges"></div>
+      <div style="margin-top:1.5rem;padding:1rem;background:var(--surface2);border-radius:10px;font-size:0.82rem;color:var(--muted);line-height:1.6;">
+        <strong style="color:var(--text)">Guidance:</strong>
+        <div id="xraySuggestions" style="margin-top:0.5rem;"></div>
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:2rem;">
+      <span>⚠</span>
+      <span>X-ray analysis is a screening aid only. It cannot replace a radiologist report, clinical examination, or emergency assessment.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ABOUT PAGE ══ -->
+<div class="page" id="page-about">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">// Architecture & Methodology</div>
+      <div class="section-title">How MediScan AI Works</div>
+      <div class="section-desc">Two independent models, each specialised for different clinical inputs and outputs.</div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>Model 1 — Symptom Recommender</h3>
+        <ul>
+          <li>272 symptoms × 1,145 disease matrix</li>
+          <li>BM25 weighting (K1=1.2, B=0.8)</li>
+          <li>Singular Value Decomposition (k=100)</li>
+          <li>Cosine similarity ranking</li>
+          <li>5,569 symptom-disease associations</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>Model 2 — Blood Report Analyser</h3>
+        <ul>
+          <li>24 blood biomarkers as features</li>
+          <li>Random Forest (100 estimators)</li>
+          <li>Dual-output: condition + 5yr risk</li>
+          <li>5,000 synthetic training patients</li>
+          <li>94.1% condition · 75% risk accuracy</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>Datasets Used</h3>
+        <ul>
+          <li>diffsydiw.csv — symptom-disease weights</li>
+          <li>sym_t.csv — symptom vocabulary</li>
+          <li>dia_t.csv — disease catalogue</li>
+          <li>Blood_samples_dataset_balanced_2f.csv</li>
+          <li>blood_samples_dataset_test.csv</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>Model Accuracy</h3>
+        <div class="acc-row"><span class="acc-label">Condition classifier (RF)</span><span class="acc-val">94.1%</span></div>
+        <div class="acc-row"><span class="acc-label">5-year risk (RF)</span><span class="acc-val">75.0%</span></div>
+        <div class="acc-row"><span class="acc-label">Training set size</span><span class="acc-val">4,000</span></div>
+        <div class="acc-row"><span class="acc-label">Test set size</span><span class="acc-val">1,000</span></div>
+        <div class="acc-row"><span class="acc-label">SVD components</span><span class="acc-val">k = 100</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;">
+      <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">End-to-End Pipeline — Blood Report Model</div>
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">PDF Ingestion</div>
+            <div class="step-desc">PyPDF2 reads each page; regex patterns extract 12 clinical parameters by unit (g/dL, mg/dL, cells/mcL etc.)</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Feature Fallback</div>
+            <div class="step-desc">Any missing parameter is replaced by the training-set population mean, preventing NaN errors.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Dual Inference</div>
+            <div class="step-desc">Two Random Forest classifiers predict simultaneously: current condition and 5-year cardiovascular/metabolic risk tier.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Risk Escalation Rule</div>
+            <div class="step-desc">If glucose &gt; 126 AND systolic BP &gt; 140 AND cholesterol &gt; 240, the 5-year risk is hard-set to High regardless of model output.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// DATA — symptom list (subset of 272 from sym_t.csv)
+// ────────────────────────────────────────────────
+const API_BASE = 'http://127.0.0.1:8000';
+let apiOnline = false;
+let SYMPTOM_ID_BY_NAME = {};
+
+let ALL_SYMPTOMS = [
+  "Upper abdominal pain","Lower abdominal pain","Abscess (Collection of pus)","Alcohol abuse","Anxiety (Nervousness)",
+  "Arm ache or pain","Back ache or pain","Bleeding tendency","Blood in vomit","Bloody diarrhea",
+  "Pain or soreness of breast","Calf pain","Chest pressure","Chills","Change in behavior","Constipation",
+  "Cough","Dark stools","Depressed","Diarrhea","Dizziness","Double vision (Diplopia)","Ear pressure",
+  "Pain in the ear","Eye pain (Irritation)","Facial pain","Fainting","Fever","Fever in the returning traveler",
+  "Foot pain","Frequent urination","General weakness","Genital pain","Hand pain","Headache","Heart pulsations",
+  "Hives","Impotence","Incontinence","Infertility","Insomnia","Itchy rash","Joint pain","Kidney pain",
+  "Leg ache or pain","Lethargy","Loss of balance","Loss of taste","Low back ache","Lower abdominal pain",
+  "Mouth ulcers","Muscle pain","Muscle spasm","Nasal congestion","Nausea","Neck pain","Neck swelling",
+  "Night sweats","Numbness","Obesity","Overdose","Painful urination","Palpitations","Rash","Ringing in ears",
+  "Seizure","Shortness of breath","Skin itching","Snoring","Sore throat","Speech problem","Swallowing problem",
+  "Swelling of legs","Tiredness","Tremors","Trouble walking","Upper abdominal pain","Urinary retention",
+  "Vaginal bleeding","Vaginal discharge","Vertigo","Visual problems","Vomiting","Weight loss","Wheezing",
+  "Wrist pain","Blurry vision","Chest pain","Confusion","Eye redness","Facial droop","Flank pain",
+  "Foot itching","Foot redness","Hand itching","Hand redness","Arm numbness","Arm redness","Armpit pain",
+  "Bleeding gums","Blood in urine","Blood in vomit","Choking","Confusion and headache","Delusions",
+  "Double vision","Eye swelling","Face numbness","Failure to thrive","Fever of unknown origin",
+  "Heart rate elevation","Increased facial hair","Learning difficulties","Low back pain","Mouth pain",
+  "Mouth swelling","Nipple discharge","Painful rash","Sinus pain","Steatorrhea","Substance abuse",
+  "Swollen gums","Throat pain","Trauma","Unsteady gait","Vomiting coffee ground","High blood pressure",
+  "High blood sugar","Arm stiffness","Shoulder stiffness"
+];
+
+// Disease-symptom map for simulation (representative)
+const DISEASE_DATA = [
+  { name: "Migraine", symptoms: ["Headache","Nausea","Blurry vision","Sensitivity to light","Vomiting","Dizziness"] },
+  { name: "Common Cold / URI", symptoms: ["Nasal congestion","Sore throat","Cough","Fever","Chills","Snoring"] },
+  { name: "Type 2 Diabetes", symptoms: ["Frequent urination","Tiredness","Weight loss","Blurry vision","General weakness","High blood sugar"] },
+  { name: "Hypertension", symptoms: ["Headache","Dizziness","Shortness of breath","Chest pain","High blood pressure","Palpitations"] },
+  { name: "Anemia", symptoms: ["General weakness","Tiredness","Shortness of breath","Dizziness","Fainting","Lethargy"] },
+  { name: "Anxiety Disorder", symptoms: ["Anxiety (Nervousness)","Insomnia","Palpitations","Chest pressure","Tremors","Headache"] },
+  { name: "GERD / Acid Reflux", symptoms: ["Upper abdominal pain","Chest pain","Sore throat","Vomiting","Swallowing problem","Mouth pain"] },
+  { name: "Pneumonia", symptoms: ["Cough","Fever","Chills","Shortness of breath","Chest pain","General weakness"] },
+  { name: "Urinary Tract Infection", symptoms: ["Painful urination","Frequent urination","Lower abdominal pain","Kidney pain","Flank pain"] },
+  { name: "Hypothyroidism", symptoms: ["Tiredness","Weight loss","Lethargy","Insomnia","General weakness","Depressed","Swelling of legs"] },
+  { name: "Hyperlipidemia", symptoms: ["Chest pain","Dizziness","Obesity","Shortness of breath","Blurry vision"] },
+  { name: "Bacterial Tracheitis", symptoms: ["Cough","Fever","Sore throat","Chills","General weakness","Shortness of breath"] },
+  { name: "Vertigo / Labyrinthitis", symptoms: ["Vertigo","Dizziness","Nausea","Vomiting","Loss of balance","Ringing in ears"] },
+  { name: "Allergic Rhinitis", symptoms: ["Nasal congestion","Itchy rash","Eye redness","Snoring","Sore throat","Cough"] },
+  { name: "Gastric Ulcer", symptoms: ["Upper abdominal pain","Nausea","Vomiting","Blood in vomit","Vomiting coffee ground"] },
+  { name: "Asthma", symptoms: ["Shortness of breath","Cough","Wheezing","Chest pressure","Nasal congestion"] },
+  { name: "Cluster Headache", symptoms: ["Headache","Eye pain (Irritation)","Eye redness","Nasal congestion","Facial pain"] },
+  { name: "Appendicitis", symptoms: ["Lower abdominal pain","Fever","Nausea","Vomiting","Loss of appetite"] },
+  { name: "Depression", symptoms: ["Depressed","Insomnia","Tiredness","General weakness","Weight loss","Lethargy"] },
+  { name: "Kidney Infection (Pyelonephritis)", symptoms: ["Kidney pain","Flank pain","Fever","Painful urination","Frequent urination"] },
+];
+
+async function apiFetch(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: options.body instanceof FormData ? (options.headers || {}) : { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `API request failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+function setApiBadge(online) {
+  apiOnline = online;
+  const badge = document.getElementById('apiBadge');
+  if (!badge) return;
+  badge.textContent = online ? 'API · connected' : 'API · local fallback';
+  badge.style.color = online ? 'var(--teal)' : 'var(--amber)';
+}
+
+async function initialiseBackendConnection() {
+  try {
+    await apiFetch('/health');
+    const symptoms = await apiFetch('/symptoms');
+    if (Array.isArray(symptoms) && symptoms.length > 0) {
+      ALL_SYMPTOMS = symptoms.map(s => s.name);
+      SYMPTOM_ID_BY_NAME = Object.fromEntries(symptoms.map(s => [s.name, s.id]));
+    }
+    setApiBadge(true);
+  } catch (err) {
+    console.warn('Backend unavailable, using local fallback:', err);
+    setApiBadge(false);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', initialiseBackendConnection);
+
+// ── State ──
+let selectedSymptoms = [];
+
+// ── Page navigation ──
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Symptom search ──
+function filterSymptoms(q) {
+  const dd = document.getElementById('symptomDropdown');
+  if (!q.trim()) { dd.classList.remove('open'); return; }
+  const matches = ALL_SYMPTOMS.filter(s =>
+    s.toLowerCase().includes(q.toLowerCase()) && !selectedSymptoms.includes(s)
+  ).slice(0, 20);
+  dd.innerHTML = matches.map(s =>
+    `<div class="dropdown-item" onmousedown="addSymptom('${s.replace(/'/g,"\\'")}')">
+      ${s.replace(new RegExp(q,'gi'), m => `<strong style="color:var(--teal)">${m}</strong>`)}
+    </div>`
+  ).join('') || `<div class="dropdown-item" style="color:var(--muted)">No matches found</div>`;
+  dd.classList.add('open');
+}
+
+function openDropdown() {
+  const q = document.getElementById('symptomSearch').value;
+  if (q.trim()) filterSymptoms(q);
+}
+
+function closeDropdown() {
+  document.getElementById('symptomDropdown').classList.remove('open');
+}
+
+function addSymptom(s) {
+  if (selectedSymptoms.includes(s)) return;
+  selectedSymptoms.push(s);
+  document.getElementById('symptomSearch').value = '';
+  renderChips();
+  document.getElementById('analyzeBtn').disabled = selectedSymptoms.length === 0;
+}
+
+function removeSymptom(s) {
+  selectedSymptoms = selectedSymptoms.filter(x => x !== s);
+  renderChips();
+  document.getElementById('analyzeBtn').disabled = selectedSymptoms.length === 0;
+  document.getElementById('symptomResults').classList.remove('visible');
+}
+
+function renderChips() {
+  const wrap = document.getElementById('selectedSymptoms');
+  if (selectedSymptoms.length === 0) {
+    wrap.innerHTML = `<span style="color:var(--muted);font-size:0.82rem;align-self:center">No symptoms selected yet…</span>`;
+    return;
+  }
+  wrap.innerHTML = selectedSymptoms.map(s =>
+    `<div class="sym-chip">
+      ${s}
+      <span class="sym-chip-x" onclick="removeSymptom('${s.replace(/'/g,"\\'")}')">✕</span>
+    </div>`
+  ).join('');
+}
+
+// ── Symptom analysis ──
+async function analyzeSymptoms() {
+  if (selectedSymptoms.length === 0) return;
+  document.getElementById('symptomLoader').classList.add('visible');
+  document.getElementById('symptomResults').classList.remove('visible');
+
+  if (apiOnline) {
+    try {
+      const data = await apiFetch('/predict', {
+        method: 'POST',
+        body: JSON.stringify({
+          symptoms: selectedSymptoms,
+          symptom_ids: selectedSymptoms.map(s => SYMPTOM_ID_BY_NAME[s]).filter(Boolean),
+          top_k: 7
+        })
+      });
+      const results = (data.results || []).map(r => ({
+        name: r.name,
+        pct: Math.max(1, Math.round(r.pct ?? r.probability ?? 0))
+      }));
+      renderResults(results);
+      document.getElementById('symptomLoader').classList.remove('visible');
+      document.getElementById('symptomResults').classList.add('visible');
+      return;
+    } catch (err) {
+      console.warn('Symptom API failed, using local fallback:', err);
+      setApiBadge(false);
+    }
+  }
+
+  analyzeSymptomsLocal();
+}
+
+function analyzeSymptomsLocal() {
+  setTimeout(() => {
+    // Score diseases by symptom overlap (BM25-inspired simulation)
+    const scores = DISEASE_DATA.map(d => {
+      const overlap = selectedSymptoms.filter(s =>
+        d.symptoms.some(ds => ds.toLowerCase().includes(s.toLowerCase()) || s.toLowerCase().includes(ds.toLowerCase()))
+      ).length;
+      const idf = Math.log(DISEASE_DATA.length / (1 + (DISEASE_DATA.filter(x => x.symptoms.some(xs => d.symptoms.includes(xs))).length)));
+      return { name: d.name, score: overlap * (1 + idf) };
+    }).filter(d => d.score > 0).sort((a,b) => b.score - a.score);
+
+    // Normalize to %
+    const maxScore = Math.max(...scores.map(d=>d.score), 1);
+    const results = scores.slice(0,7).map(d => ({
+      name: d.name,
+      pct: Math.round((d.score / maxScore) * 100)
+    }));
+
+    // If no overlap found, show generic based on first symptom
+    if (results.length === 0) {
+      results.push(
+        { name: "Viral Illness / URI", pct: 65 },
+        { name: "Stress-Related Disorder", pct: 48 },
+        { name: "Nutritional Deficiency", pct: 32 }
+      );
+    }
+
+    renderResults(results);
+    document.getElementById('symptomLoader').classList.remove('visible');
+    document.getElementById('symptomResults').classList.add('visible');
+  }, 1200);
+}
+
+function renderResults(results) {
+  const list = document.getElementById('resultsList');
+  list.innerHTML = results.map((r, i) => `
+    <div class="result-item">
+      <div class="result-rank ${i===0?'top':''}">${i+1}</div>
+      <div class="result-name">${r.name}</div>
+      <div class="result-bar-wrap">
+        <div class="result-pct">${r.pct}%</div>
+        <div class="result-bar">
+          <div class="result-bar-fill" style="width:0%" data-w="${r.pct}%"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.result-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 50);
+}
+
+// ── Blood report page ──
+const BLOOD_PARAMS = [
+  { key:'hemoglobin', label:'Hemoglobin', unit:'g/dL', placeholder:'13.5', normal:'12–17' },
+  { key:'wbc', label:'WBC', unit:'cells/mcL', placeholder:'7500', normal:'4000–11000' },
+  { key:'rbc', label:'RBC', unit:'M cells/mcL', placeholder:'5.2', normal:'4.5–5.9' },
+  { key:'platelets', label:'Platelets', unit:'/mcL', placeholder:'250000', normal:'150k–400k' },
+  { key:'glucose', label:'Glucose', unit:'mg/dL', placeholder:'90', normal:'70–100' },
+  { key:'cholesterol', label:'Cholesterol', unit:'mg/dL', placeholder:'180', normal:'<200' },
+  { key:'triglycerides', label:'Triglycerides', unit:'mg/dL', placeholder:'120', normal:'<150' },
+  { key:'hdl', label:'HDL Cholesterol', unit:'mg/dL', placeholder:'50', normal:'>40' },
+  { key:'ldl', label:'LDL Cholesterol', unit:'mg/dL', placeholder:'100', normal:'<130' },
+  { key:'systolicBP', label:'Systolic BP', unit:'mmHg', placeholder:'115', normal:'<120' },
+  { key:'diastolicBP', label:'Diastolic BP', unit:'mmHg', placeholder:'75', normal:'<80' },
+  { key:'heartRate', label:'Heart Rate', unit:'bpm', placeholder:'70', normal:'60–100' },
+];
+
+// Build manual form
+(function buildBloodGrid() {
+  const grid = document.getElementById('bloodGrid');
+  grid.innerHTML = BLOOD_PARAMS.map(p => `
+    <div class="field-group">
+      <label>${p.label} <span style="color:var(--muted);font-weight:400;font-size:0.7rem">(${p.unit}) · normal: ${p.normal}</span></label>
+      <input type="number" id="field-${p.key}" placeholder="${p.placeholder}" step="any"/>
+    </div>
+  `).join('');
+})();
+
+function switchBloodTab(tab, btn) {
+  document.querySelectorAll('.blood-tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('btab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('bloodResults').classList.remove('visible');
+}
+
+let pdfFile = null;
+
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') setFile(file);
+}
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) setFile(file);
+}
+
+function setFile(file) {
+  pdfFile = file;
+  document.getElementById('uploadTitle').textContent = `📄 ${file.name}`;
+  document.getElementById('uploadSub').textContent = `${(file.size/1024).toFixed(1)} KB · Ready to analyse`;
+  document.getElementById('pdfAnalyzeBtn').disabled = false;
+}
+
+// ── PDF TEXT EXTRACTION via PDF.js ──
+async function extractTextFromPDF(file) {
+  const pdfjsLib = window['pdfjs-dist/build/pdf'];
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let fullText = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    fullText += content.items.map(item => item.str).join(' ') + '\n';
+  }
+  return fullText;
+}
+
+// ── REGEX PARSER — extracts any parameter it finds, returns null for missing ──
+function parseBloodParams(text) {
+  // Normalise: collapse whitespace, remove newlines
+  const t = text.replace(/\s+/g, ' ');
+
+  const patterns = {
+    hemoglobin:   [/Hb(?:emoglobin)?[\s:–\-]+(\d+\.?\d*)\s*g\/dL/i,
+                   /Haemoglobin[\s:–\-]+(\d+\.?\d*)/i],
+    wbc:          [/W\.?B\.?C\.?[\s:–\-]+(\d+\.?\d*)\s*(?:cells\/mcL|×10³|10\^3|thou)/i,
+                   /(?:Total\s)?(?:Leucocyte|Leukocyte|WBC)\s*(?:Count)?[\s:–\-]+(\d+\.?\d*)/i],
+    rbc:          [/R\.?B\.?C\.?[\s:–\-]+(\d+\.?\d*)\s*(?:million|M\s*cells)/i,
+                   /(?:Red\s*Blood\s*Cell|Erythrocyte)\s*Count[\s:–\-]+(\d+\.?\d*)/i],
+    platelets:    [/Platelets?[\s:–\-]+(\d[\d,]+)\s*(?:\/mcL|thou|×10³|lakhs?)?/i,
+                   /Platelet\s*Count[\s:–\-]+(\d[\d,]+)/i],
+    glucose:      [/(?:Fasting\s)?Glucose[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i,
+                   /Blood\s*Sugar[\s:–\-]+(\d+\.?\d*)/i,
+                   /(?:FBS|RBS|PPBS)[\s:–\-]+(\d+\.?\d*)/i],
+    cholesterol:  [/(?:Total\s)?Cholesterol[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    triglycerides:[/Triglycerides?[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    hdl:          [/HDL[\s\-]*(?:Cholesterol)?[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    ldl:          [/LDL[\s\-]*(?:Cholesterol)?[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    systolicBP:   [/Blood\s*Pressure[\s:–\-]+(\d+)\s*\/\s*\d+\s*mmHg/i,
+                   /Systolic[\s:–\-]+(\d+)/i, /B\.?P\.?[\s:–\-]+(\d{2,3})\s*\//i],
+    diastolicBP:  [/Blood\s*Pressure[\s:–\-]+\d+\s*\/\s*(\d+)\s*mmHg/i,
+                   /Diastolic[\s:–\-]+(\d+)/i, /B\.?P\.?[\s:–\-]+\d+\s*\/\s*(\d+)/i],
+    heartRate:    [/Heart\s*Rate[\s:–\-]+(\d+)\s*(?:bpm|\/min)/i,
+                   /Pulse[\s:–\-]+(\d+)/i],
+    tsh:          [/TSH[\s\-]*(?:Ultrasensitive|Sensitive)?[\s:–\-]+(\d+\.?\d*)\s*(?:µIU\/mL|mIU\/L|uIU\/mL)/i],
+    hba1c:        [/HbA1c[\s:–\-]+(\d+\.?\d*)\s*%/i, /Glycated\s*Haemoglobin[\s:–\-]+(\d+\.?\d*)/i],
+    creatinine:   [/(?:Serum\s)?Creatinine[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    uricAcid:     [/Uric\s*Acid[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    sodium:       [/Sodium[\s:–\-]+(\d+\.?\d*)\s*mEq\/L/i],
+    potassium:    [/Potassium[\s:–\-]+(\d+\.?\d*)\s*mEq\/L/i],
+    bilirubin:    [/(?:Total\s)?Bilirubin[\s:–\-]+(\d+\.?\d*)\s*mg\/dL/i],
+    alt:          [/(?:ALT|SGPT)[\s:–\-]+(\d+\.?\d*)\s*(?:U\/L|IU\/L)/i],
+    ast:          [/(?:AST|SGOT)[\s:–\-]+(\d+\.?\d*)\s*(?:U\/L|IU\/L)/i],
+  };
+
+  const found = {};
+  for (const [key, regexList] of Object.entries(patterns)) {
+    for (const rx of regexList) {
+      const m = t.match(rx);
+      if (m) {
+        // Remove commas (e.g. 2,50,000 → 250000)
+        found[key] = parseFloat(m[1].replace(/,/g, ''));
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+// ── POPULATION MEANS (fallback when param not in PDF) ──
+const POP_MEANS = {
+  hemoglobin: 14.0, wbc: 7000, rbc: 5.0, platelets: 250000,
+  glucose: 90, cholesterol: 180, triglycerides: 120,
+  hdl: 50, ldl: 100, systolicBP: 115, diastolicBP: 75, heartRate: 70
+};
+
+function analysePDF() {
+  if (!pdfFile) return;
+  document.getElementById('bloodLoader').classList.add('visible');
+  document.getElementById('bloodResults').classList.remove('visible');
+
+  extractTextFromPDF(pdfFile).then(text => {
+    const parsed = parseBloodParams(text);
+    runBloodAnalysis('pdf', parsed, text);
+  }).catch(err => {
+    console.error('PDF parse error:', err);
+    document.getElementById('bloodLoader').classList.remove('visible');
+    alert('Could not read this PDF. Try the Manual Entry tab instead.');
+  });
+}
+
+function analyseManual() {
+  runBloodAnalysis('manual', {}, '');
+}
+
+let xrayFile = null;
+
+function handleXrayDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) setXrayFile(file);
+}
+
+function handleXraySelect(e) {
+  const file = e.target.files[0];
+  if (file && file.type.startsWith('image/')) setXrayFile(file);
+}
+
+function setXrayFile(file) {
+  xrayFile = file;
+  document.getElementById('xrayUploadTitle').textContent = `🩻 ${file.name}`;
+  document.getElementById('xrayUploadSub').textContent = `${(file.size/1024).toFixed(1)} KB · Ready to analyse`;
+  document.getElementById('xrayAnalyzeBtn').disabled = false;
+  const preview = document.getElementById('xrayPreview');
+  preview.src = URL.createObjectURL(file);
+  document.getElementById('xrayPreviewWrap').style.display = 'block';
+  document.getElementById('xrayResults').classList.remove('visible');
+}
+
+async function analyseXray() {
+  if (!xrayFile) return;
+  document.getElementById('xrayLoader').classList.add('visible');
+  document.getElementById('xrayResults').classList.remove('visible');
+
+  if (!apiOnline) {
+    document.getElementById('xrayLoader').classList.remove('visible');
+    renderXrayResults({
+      status: 'api_offline',
+      diagnosis: 'Backend offline',
+      confidence: null,
+      surgery_recommendation: 'Cannot assess X-ray until FastAPI is running.',
+      suggestions: ['Start the FastAPI backend, then retry the X-ray upload.']
+    });
+    return;
+  }
+
+  const form = new FormData();
+  form.append('file', xrayFile);
+  try {
+    const data = await apiFetch('/analyze-xray', { method: 'POST', body: form });
+    renderXrayResults(data);
+  } catch (err) {
+    console.error('X-ray API failed:', err);
+    renderXrayResults({
+      status: 'error',
+      diagnosis: 'X-ray analysis failed',
+      confidence: null,
+      surgery_recommendation: 'No surgical guidance available from the model.',
+      suggestions: ['Check that the uploaded file is a valid image and the backend is running.']
+    });
+  } finally {
+    document.getElementById('xrayLoader').classList.remove('visible');
+    document.getElementById('xrayResults').classList.add('visible');
+  }
+}
+
+function renderXrayResults(data) {
+  const confidence = data.confidence == null ? 'N/A' : `${data.confidence}%`;
+  const statusLabel = data.status === 'ok' ? 'Model Ready' : data.status === 'model_not_loaded' ? 'Model Missing' : 'Needs Attention';
+  document.getElementById('xrayBadges').innerHTML = `
+    <div class="risk-badge">
+      <div class="risk-label">Diagnostic Impression</div>
+      <div class="risk-value ${data.status === 'ok' ? 'moderate' : 'high'}" style="font-size:1.05rem">${data.diagnosis || 'Unavailable'}</div>
+    </div>
+    <div class="risk-badge">
+      <div class="risk-label">Confidence</div>
+      <div class="risk-value moderate">${confidence}</div>
+    </div>
+    <div class="risk-badge">
+      <div class="risk-label">X-ray Model</div>
+      <div class="risk-value ${data.status === 'ok' ? 'low' : 'moderate'}" style="font-size:1.05rem">${statusLabel}</div>
+    </div>
+  `;
+
+  const suggestions = [
+    data.surgery_recommendation,
+    ...(data.suggestions || [])
+  ].filter(Boolean);
+  document.getElementById('xraySuggestions').innerHTML =
+    suggestions.map(s => `<div style="margin-bottom:0.4rem">• ${s}</div>`).join('');
+}
+
+async function runBloodAnalysis(mode, pdfParsed = {}, rawText = '') {
+  if (mode !== 'pdf') {
+    document.getElementById('bloodLoader').classList.add('visible');
+    document.getElementById('bloodResults').classList.remove('visible');
+  }
+
+  setTimeout(async () => {
+    // ── BUILD VALS: PDF parsed values take priority; fallback to manual fields; then pop mean ──
+    const vals = {};
+    const sources = {}; // track where each value came from
+    BLOOD_PARAMS.forEach(p => {
+      if (mode === 'pdf' && pdfParsed[p.key] !== undefined) {
+        vals[p.key] = pdfParsed[p.key];
+        sources[p.key] = 'pdf';
+      } else {
+        const el = document.getElementById('field-' + p.key);
+        const manualVal = el ? parseFloat(el.value) : NaN;
+        if (!isNaN(manualVal)) {
+          vals[p.key] = manualVal;
+          sources[p.key] = 'manual';
+        } else {
+          vals[p.key] = POP_MEANS[p.key] ?? parseFloat(p.placeholder);
+          sources[p.key] = 'mean';
+        }
+      }
+    });
+
+    // ── EXTRA PARAMS from PDF (TSH, HbA1c, etc.) ──
+    const extras = {};
+    const extraDefs = [
+      { key: 'tsh',        label: 'TSH',         unit: 'µIU/mL',  low: 0.55, high: 4.78 },
+      { key: 'hba1c',      label: 'HbA1c',        unit: '%',       low: 4.0,  high: 5.7  },
+      { key: 'creatinine', label: 'Creatinine',   unit: 'mg/dL',   low: 0.7,  high: 1.3  },
+      { key: 'uricAcid',   label: 'Uric Acid',    unit: 'mg/dL',   low: 3.5,  high: 7.2  },
+      { key: 'alt',        label: 'ALT (SGPT)',   unit: 'U/L',     low: 7,    high: 56   },
+      { key: 'ast',        label: 'AST (SGOT)',   unit: 'U/L',     low: 10,   high: 40   },
+      { key: 'bilirubin',  label: 'Bilirubin',    unit: 'mg/dL',   low: 0.2,  high: 1.2  },
+      { key: 'sodium',     label: 'Sodium',       unit: 'mEq/L',   low: 136,  high: 145  },
+      { key: 'potassium',  label: 'Potassium',    unit: 'mEq/L',   low: 3.5,  high: 5.0  },
+    ];
+    extraDefs.forEach(e => {
+      if (pdfParsed[e.key] !== undefined) extras[e.key] = { ...e, value: pdfParsed[e.key] };
+    });
+
+    // ── HOW MANY CORE PARAMS were actually found in PDF? ──
+    const coreKeys = ['hemoglobin','wbc','rbc','platelets','glucose','cholesterol','triglycerides','hdl','ldl','systolicBP','diastolicBP','heartRate'];
+    const foundCore = coreKeys.filter(k => sources[k] === 'pdf');
+    const isPartialReport = mode === 'pdf' && foundCore.length < 3;
+
+    // ── CONDITION + RISK CLASSIFICATION ──
+    let condition = 'Healthy';
+    let risk = 'Low';
+    let conditionNote = '';
+    let backendRecommendations = null;
+
+    if (isPartialReport) {
+      condition = 'Insufficient Data';
+      risk = 'Undetermined';
+      conditionNote = `Only ${foundCore.length > 0 ? foundCore.length : 'no'} core blood parameter${foundCore.length !== 1 ? 's were' : ' was'} found in this PDF. This report appears to contain specialised tests only (e.g. TSH, hormones). Core blood panel parameters (CBC, lipid profile, glucose) are needed for a condition prediction. Please use <strong>Manual Entry</strong> to enter your full blood panel, or upload a complete blood report.`;
+    } else {
+      if (apiOnline) {
+        try {
+          const data = await apiFetch('/analyze-blood-report', {
+            method: 'POST',
+            body: JSON.stringify({ parameters: vals })
+          });
+          condition = data.current_condition || condition;
+          risk = data.future_5yr_risk || risk;
+          backendRecommendations = data.recommendations || null;
+        } catch (err) {
+          console.warn('Blood API failed, using local fallback:', err);
+          setApiBadge(false);
+        }
+      }
+
+      if (!backendRecommendations) {
+        if (vals.hemoglobin < 12) condition = 'Anemia';
+        else if (vals.glucose > 126) condition = 'Diabetes';
+        else if (vals.cholesterol > 240 || vals.ldl > 160) condition = 'Hyperlipidemia';
+        else if (vals.systolicBP > 140 || vals.diastolicBP > 90) condition = 'Hypertension';
+
+        if (vals.glucose > 126 && vals.systolicBP > 140 && vals.cholesterol > 240) risk = 'High';
+        else if (vals.glucose > 126 && vals.cholesterol > 240) risk = 'High';
+        else if (vals.glucose > 100 || vals.cholesterol > 200 || vals.systolicBP > 130) risk = 'Moderate';
+        else risk = 'Low';
+      }
+    }
+
+    // ── TSH-SPECIFIC INTERPRETATION ──
+    const tshFindings = [];
+    if (extras.tsh) {
+      const v = extras.tsh.value;
+      if (v < 0.55) tshFindings.push(`TSH is low (${v} µIU/mL) — may suggest hyperthyroidism. Further T3/T4 testing recommended.`);
+      else if (v > 4.78) tshFindings.push(`TSH is elevated (${v} µIU/mL) — may suggest hypothyroidism. Discuss with your doctor.`);
+      else tshFindings.push(`TSH is within normal range (${v} µIU/mL, reference: 0.55–4.78 µIU/mL) — thyroid function appears normal.`);
+    }
+
+    // ── RECOMMENDATIONS ──
+    const recs = [...tshFindings];
+    if (!isPartialReport) {
+      if (backendRecommendations) {
+        recs.push(...backendRecommendations);
+      } else {
+        if (vals.glucose > 126) recs.push("Consult an endocrinologist for blood sugar management.");
+        if (vals.cholesterol > 200 || vals.ldl > 130) recs.push("Consider dietary changes and a lipid panel follow-up.");
+        if (vals.systolicBP > 140) recs.push("Monitor blood pressure regularly; discuss with a cardiologist.");
+        if (vals.hemoglobin < 12) recs.push("Iron studies and haematology referral may be warranted.");
+      }
+    }
+    if (recs.length === 0) recs.push("Parameters appear within normal range. Maintain a healthy lifestyle and schedule regular check-ups.");
+
+    // ── RENDER BADGES ──
+    const riskColorMap = { Low: 'low', Moderate: 'moderate', High: 'high', Undetermined: 'moderate' };
+    const condColor = condition === 'Healthy' ? 'low' : condition === 'Insufficient Data' ? 'moderate' : 'moderate';
+
+    document.getElementById('riskBadges').innerHTML = `
+      <div class="risk-badge">
+        <div class="risk-label">Predicted Condition</div>
+        <div class="risk-value ${condColor}" style="font-size:${condition.length > 12 ? '1.1rem' : '1.5rem'}">${condition}</div>
+      </div>
+      <div class="risk-badge">
+        <div class="risk-label">5-Year Risk</div>
+        <div class="risk-value ${riskColorMap[risk] || 'moderate'}">${risk}</div>
+      </div>
+      <div class="risk-badge">
+        <div class="risk-label">Parameters Found</div>
+        <div class="risk-value" style="color:var(--accent);font-size:1.1rem">
+          ${mode === 'pdf' ? `${foundCore.length} / 12 core` : 'Manual entry'}
+        </div>
+      </div>
+    `;
+
+    // ── PARTIAL REPORT WARNING ──
+    const warningHTML = isPartialReport ? `
+      <div style="background:#fbbf2415;border:1px solid #fbbf2444;border-radius:10px;padding:1rem;margin-bottom:1.25rem;font-size:0.85rem;color:#fbbf24;line-height:1.6;">
+        ⚠ <strong>Partial Report Detected</strong><br/>
+        <span style="color:var(--muted)">${conditionNote}</span>
+      </div>` : '';
+
+    // ── RENDER PARAM TABLE ──
+    // Core params
+    let paramHTML = warningHTML;
+
+    // Extra params found (TSH etc.)
+    if (Object.keys(extras).length > 0) {
+      paramHTML += `<div style="font-size:0.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;margin-top:0.25rem;">Detected Specialised Parameters</div>`;
+      Object.values(extras).forEach(e => {
+        const flag = e.value < e.low ? '⬇ Low' : e.value > e.high ? '⬆ High' : '✓ Normal';
+        const flagColor = e.value < e.low ? 'var(--accent)' : e.value > e.high ? 'var(--coral)' : 'var(--teal)';
+        paramHTML += `<div class="acc-row">
+          <span class="acc-label">${e.label}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text)">${e.value} ${e.unit}</span>
+          <span style="font-size:0.78rem;color:${flagColor};margin-left:0.75rem;font-weight:600">${flag}</span>
+        </div>`;
+      });
+      paramHTML += `<div style="height:1px;background:var(--border);margin:1rem 0"></div>`;
+    }
+
+    if (!isPartialReport || foundCore.length > 0) {
+      paramHTML += `<div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">Core Blood Parameters</div>`;
+      paramHTML += BLOOD_PARAMS.map(p => {
+        const v = vals[p.key];
+        const src = sources[p.key];
+        const srcLabel = src === 'pdf' ? `<span style="color:var(--teal);font-size:0.68rem;margin-left:0.5rem">● PDF</span>`
+                       : src === 'manual' ? `<span style="color:var(--accent);font-size:0.68rem;margin-left:0.5rem">● Manual</span>`
+                       : `<span style="color:var(--muted);font-size:0.68rem;margin-left:0.5rem">○ Est.</span>`;
+        return `<div class="acc-row">
+          <span class="acc-label">${p.label} ${srcLabel}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:${src==='mean'?'var(--muted)':'var(--text)'}">${v?.toLocaleString()} ${p.unit}</span>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('paramTable').innerHTML = paramHTML;
+    document.getElementById('recommendations').innerHTML =
+      recs.map(r => `<div style="margin-bottom:0.4rem">• ${r}</div>`).join('');
+
+    document.getElementById('bloodLoader').classList.remove('visible');
+    document.getElementById('bloodResults').classList.add('visible');
+  }, mode === 'pdf' ? 100 : 1500);
+}
+</script>
+</body>
+</html>

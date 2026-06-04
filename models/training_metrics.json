@@ -1,0 +1,13 @@
+{
+  "condition_model": {
+    "test_accuracy": 1.0,
+    "cv_accuracy": 1.0,
+    "cv_accuracy_std": 0.0
+  },
+  "risk_model": {
+    "test_accuracy": 1.0,
+    "cv_accuracy": 1.0,
+    "cv_accuracy_std": 0.0
+  },
+  "training_date": "2026-05-09T10:25:17.699439"
+}
